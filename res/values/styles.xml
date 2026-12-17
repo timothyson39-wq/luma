@@ -1,0 +1,5 @@
+<resources>
+    <style name="Luma" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowSwipeToDismiss">false</item>
+    </style>
+</resources>

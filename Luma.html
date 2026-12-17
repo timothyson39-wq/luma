@@ -1,0 +1,598 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Luma · Watch playground</title><meta name=viewport content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 38% 40%,#1e1c31,transparent 58%),#090910;color:#faf9ff;font:16px system-ui;min-height:100svh;display:grid;place-items:center}
+main{display:flex;gap:clamp(36px,7vw,120px);align-items:center;padding:32px 0}section{width:min(360px,90vw)}
+figure{position:relative;border-radius:100%;margin:0;padding:12px;background:linear-gradient(130deg,#15151c,#656573 20%,#191922 45%,#07080d 72%,#353440);box-shadow:0 30px 70px #0009,inset 0 0 2px #ffffff80}
+canvas{background:black;border-radius:50%;display:block;width:min(46vw,65vh,550px);touch-action:none;-webkit-touch-callout:none;user-select:none;cursor:grab;box-shadow:0 0 0 3px #060609}canvas:active{cursor:grabbing}
+small{display:block;color:#c2afff;letter-spacing:3px;font-size:11px;font-weight:700}h1{font-size:54px;letter-spacing:-3px;margin:6px 0 15px;font-weight:550}p{color:#bdbbcc;font-size:15px;line-height:1.55;min-height:48px}nav,aside{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 26px}button{border:1px solid #ffffff1f;background:#ffffff06;color:#cfced9;font:500 14px system-ui;cursor:pointer;border-radius:16px;padding:15px 4px}button:hover{background:#ffffff14}button[aria-pressed=true]{color:white;border-color:#b49af8;background:#8e6aff26}aside button{line-height:24px}i{display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;border-radius:50%;background:white;box-shadow:0 0 9px #529aff}aside button+button i{background:linear-gradient(135deg,#fff,#8051f4,#ffabb4,#56f7ff);box-shadow:0 0 9px #915aff}footer{font-size:13px;color:#aba8be;line-height:1.6}
+dialog{background:#14131ff5;color:white;border:1px solid #ffffff30;border-radius:28px;text-align:center;padding:22px;width:320px}dialog::backdrop{background:#000a}dialog button{width:100%;margin-top:5px}
+@media(max-width:800px){main{flex-direction:column;gap:20px;padding:22px 0}canvas{width:min(79vw,42vh)}h1{font-size:34px;letter-spacing:-1px;margin:4px 0}p{margin:6px 0 12px;min-height:0}nav,aside{margin:8px 0 14px}button{padding:11px 2px}}
+</style><main><figure><canvas width=900 height=900 aria-label="Interactive watch"></canvas></figure><section><small>LUMA &nbsp; / &nbsp; WATCH PLAYGROUND  ·  0.4</small><h1></h1><p></p><small>FIDGET</small><nav></nav><small>THEME</small><aside><button><i></i>A · Minimal Neon</button><button><i></i>C · Abstract Premium</button></aside><footer>Hold an empty spot on the watch for 2 seconds to open the menu.</footer></section></main><dialog></dialog><script>
+function art(id){
+ const c=document.createElement('canvas');c.width=c.height=600
+ const g=c.getContext('2d'),tau=Math.PI*2
+ g.translate(300,300)
+ function grad(a,...s){s.forEach((v,i)=>a.addColorStop(i/(s.length-1),v));return a}
+ function light(x,y,r,color){g.fillStyle=grad(g.createRadialGradient(x,y,0,x,y,r),color,color.slice(0,7)+'00');g.fillRect(-300,-300,600,600)}
+ const rainbow=grad(g.createLinearGradient(-230,-210,205,220),'#7ceeff','#7989ff','#cf8fff','#ffa6f4','#ffcca2','#63efff','#8a83ff')
+ function ring(r,color,w=2,a=0,b=tau){g.beginPath();g.arc(0,0,r,a,b);g.lineWidth=w;g.strokeStyle=color;g.stroke()}
+ let glass=id[0]=='c',color=glass?rainbow:'#86cfff'
+ if(id.endsWith('rim')){ring(279,color,2);return c}
+ if(id.endsWith('dial')){
+ for(let i=0;i<36;i++){
+ g.rotate(tau/36)
+ g.fillStyle=glass?'hsl('+(182+i*4)+',94%,76%)':'#a3dfff'
+ g.fillRect(-3,-238,6,i%3?25:51)
+ }
+ ring(166,color,2);ring(152,color,6,-1.75,-1.39);ring(44,color,3)
+ g.fillStyle='#fff';g.beginPath();g.arc(0,-119,11,0,tau);g.fill()
+ return c}
+ if(id.endsWith('spin')){
+   const palette=glass?['#84f9ff','#6ca6ff','#9275ff','#e399ff','#ffb798','#ff77b9']:Array(6).fill('#80caff')
+   ring(242,'#213246',1.5);ring(143,'#304258',1.5)
+   for(let i=0;i<6;i++){
+     let a=palette[i],b=palette[(i+1)%6]
+     g.save();g.rotate(i*tau/6-Math.PI/2)
+     for(let j=1;j<10;j++){
+       let t=-j*tau/60
+       ring(238,j==5?'#ffffffad':'#ffffff54',j==5?13:5,t-.004,t+.004)
+     }
+     g.lineCap='round'
+     const arc=grad(g.createLinearGradient(124,-180,210,0),b+'18',a+'77',a,'#ffffff')
+     ring(197,arc,46,-.84,-.012)
+     ring(197,grad(g.createLinearGradient(124,-180,210,0),'#01051580','#00000b99',a+'00'),40,-.84,-.012)
+     ring(175,arc,2,-.84,-.01)
+     ring(156,a,3,-.33,0)
+     light(197,0,62,a+'b0')
+     ring(197,'white',19,-.045,.02)
+     ring(239,'white',14,-.01,.01)
+     g.restore()
+   }
+   ring(65,color,2);ring(53,'#182535',1)
+   light(0,0,47,glass?'#9461ff88':'#198eff88');ring(10,'white',7)
+   return c
+ }
+}
+function createToy(){
+    const {abs,min,max,sin,cos,atan2,sqrt,exp}=Math;
+
+    let N=112;
+    let x=new Float32Array(N), y=new Float32Array(N), u=new Float32Array(N), v=new Float32Array(N);
+    let ax=new Float32Array(N), ay=new Float32Array(N);
+    let h=1/120;
+    let clock=0, debt=0, idle=3;
+    let targetX=0,targetY=0, handX=0,handY=0, handU=0,handV=0;
+    let stirring=false;
+    let bx=25,by=-49,bu=327,bv=-212,phase=0,turn=0,spin=1,energy=0;
+    let nx=0,ny=1, flare=0, impact=0, hitAngle=0, rim=0;
+    let liquidBeat=0,agitation=0;
+    let tailX=new Float32Array(45),tailY=new Float32Array(45);
+    let trails=0;
+    function resetWater(){
+        // A sunflower distribution starts the pool with no preferred axes.
+        for(let i=0;i<N;i++){
+            let a=i*2.399963, r=10.1*sqrt(i+.5);
+            x[i]=r*cos(a); y[i]=r*sin(a);
+            u[i]=-y[i]*.32; v[i]=x[i]*.32;
+        }
+        stirring=false;agitation=0;idle=4; debt=0;
+    }
+    function wet(px,py){
+        for(let i=0;i<N;i++){
+            let a=px-x[i], b=py-y[i];
+            if(a*a+b*b<920)return true;
+        }
+        return false;
+    }
+    function start(px,py){
+        stirring=true; handX=px;handY=py;targetX=px;targetY=py;
+        handU=0;handV=0;idle=0;
+        // Displace the pool in a ring around the pad of the finger.
+        for(let i=0;i<N;i++){
+            let a=x[i]-px,b=y[i]-py;
+            let d=sqrt(a*a+b*b+12);
+            let kick=465*max(0,1-d/111)/d;
+            u[i]+=a*kick;v[i]+=b*kick;
+        }
+    }
+    function steer(px,py){
+        let k=min(1,261/sqrt(px*px+py*py+1));
+        targetX=k*px;targetY=k*py;
+    }
+    function lift(vx,vy){
+        if(!stirring)return;
+        stirring=false;idle=0;
+        let speed=sqrt(vx*vx+vy*vy+1);
+        if(speed<260)return;
+        agitation=max(agitation,min(1,(speed-260)/700));
+        // Carry a flick into the particles near the end of the stroke.
+        let gain=min(1,2050/speed);
+        for(let i=0;i<N;i++){
+            let dx=x[i]-handX,dy=y[i]-handY;
+            let k=max(0,1-(dx*dx+dy*dy)/20600)*.77;
+            let side=(dy*vx-dx*vy)/speed;
+            let fan=max(-1,min(1,side*.021))*.39*min(1,speed/1250);
+            u[i]-=fan*vy*gain*k;v[i]+=fan*vx*gain*k;
+            u[i]+=(vx*gain-u[i]) * k;
+            v[i]+=(vy*gain-v[i]) * k;
+        }
+    }
+    function waterStep(){
+        idle=stirring?0:idle+h;
+        liquidBeat=max(0,liquidBeat-h);
+        let dx=targetX-handX,dy=targetY-handY;
+        let gain=min(.48,24/sqrt(1+dx*dx+dy*dy));
+        handU=gain*dx/h;handV=gain*dy/h;
+        handX+=handU*h;handY+=handV*h;
+        let gather=min(1,max(0,(idle-.54)*1.55));
+        if(stirring){
+            let movement=sqrt(handU*handU+handV*handV);
+            agitation+=.19*(min(1,max(0,(movement-200)/540))-agitation);
+        }else if(idle>.42)agitation=max(0,agitation-h*1.4);
+        let calm=1-agitation;
+        let cx=0,cy=0;
+        for(let i=0;i<N;i++){
+            cx+=x[i];cy+=y[i];ax[i]=0;ay[i]=0;
+        }
+        cx/=N;cy/=N;
+        // Short range pressure, longer range attraction and symmetric viscosity.
+        // No persistent links or rest positions between fluid particles.
+        for(let i=0;i<N;i++){
+            for(let j=0;j<i;j++){
+                let rx=x[i]-x[j],ry=y[i]-y[j],q=rx*rx+ry*ry;
+                if(q>=2500)continue;
+                let r=sqrt(q+.001);
+                let s=1-r*.02;
+                let pressure=2580*max(0,19-r)-(310+695*calm+130*gather)*s*s;
+                let viscosity=(3.2+4*calm+2*gather)*s*s;
+                let fx=rx*(pressure/r)+(u[j]-u[i])*viscosity;
+                let fy=ry*(pressure/r)+(v[j]-v[i])*viscosity;
+                ax[i]+=fx;ax[j]-=fx;ay[i]+=fy;ay[j]-=fy;
+            }
+        }
+
+        let drag=exp(-h*(.8+calm*1.16+gather*1.45));
+        let wave=sin(clock*2.4),wave2=cos(clock*1.65);
+        let hardest=0,where=0;
+        for(let i=0;i<N;i++){
+            let rx=x[i]-cx,ry=y[i]-cy;
+            let d=sqrt(rx*rx+ry*ry+1);
+            // Very weak confinement until the splash has finished spreading.
+            let back=.48+gather*(3.6+17*max(0,1-86/d));
+            ax[i]+=-rx*back-.65*cx*gather+gather*(1.25*wave*rx+wave2*ry);
+            ay[i]+=-ry*back-.65*cy*gather+gather*(-1.25*wave*ry+wave2*rx);
+            if(stirring){
+                let a=x[i]-handX,b=y[i]-handY;
+                let r=sqrt(a*a+b*b+2);
+                let near=max(0,1-r/158);
+                let press=830*max(0,53-r)/r;
+                let follow=near*near*49;
+                let pull=14+near*29;
+                let lateral=(a*handV-b*handU)*.0009;
+                ax[i]+=a*(press-pull)+(handU-u[i])*follow-b*lateral*near-2*u[i];
+                ay[i]+=b*(press-pull)+(handV-v[i])*follow+a*lateral*near-2*v[i];
+            }
+            u[i]=(u[i]+ax[i]*h)*drag;v[i]=(v[i]+ay[i]*h)*drag;
+            let vel2=u[i]*u[i]+v[i]*v[i];
+            if(vel2>4840000){
+                let limit=2200/sqrt(vel2);u[i]*=limit;v[i]*=limit;
+            }
+            x[i]+=u[i]*h;y[i]+=v[i]*h;
+            let dist=x[i]*x[i]+y[i]*y[i];
+            if(dist>69169){
+                let inv=1/sqrt(dist);
+                let a=x[i]*inv,b=y[i]*inv;
+                x[i]=263*a;y[i]=263*b;
+                let vn=max(0,u[i]*a+v[i]*b);
+                // Retain tangential flow along the curved wall.
+                u[i]-=1.42*vn*a;v[i]-=1.42*vn*b;
+                // Redirect the incident sheet along the tangent. Grazing
+                // impacts keep their direction, head-on impacts fan outward.
+                let tangent=v[i]*a-u[i]*b;
+                let side=rx*(-b)+ry*a;
+                let jet=vn*min(.83,max(-.83,(tangent+side*7)*.0036))*agitation;
+                let cap=sqrt(tangent*tangent+.72*vn*vn);
+                jet=max(-cap,min(cap,tangent+jet))-tangent;
+                u[i]-=b*jet;v[i]+=a*jet;
+                if(vn>hardest){hardest=vn;where=atan2(b,a);}
+            }
+        }
+        if(hardest>220&&liquidBeat<=0){
+            impact=max(impact,min(165,44+.1*hardest));
+            liquidBeat=.105;hitAngle=where;rim=.7;
+        }
+    }
+
+    function grab(px,py,vx,vy){
+        let k=min(1,205/sqrt(px*px+py*py+.001));
+        bx=px*k;by=py*k;
+        let gain=min(1,2000/sqrt(vx*vx+vy*vy+1));
+        bu=vx*gain;bv=vy*gain;
+    }
+    // Two strands follow the recent path. A rolling normal keeps the wake
+    // continuous through a bounce or a rapid change of direction.
+    let trailA=new Float32Array(45),trailB=new Float32Array(45),curl=new Float32Array(45);
+    let pathX=new Float32Array(90),pathY=new Float32Array(90);
+    function strands(){
+        for(let i=trails-1;i>=0;i--){
+            let front=max(0,i-3),back=min(trails-1,i+3);
+            let dx=tailX[front]-tailX[back],dy=tailY[front]-tailY[back];
+            let scale=(1-i/44)/sqrt(dx*dx+dy*dy+48);
+            trailA[i]=dy*scale;trailB[i]=-dx*scale;
+            curl[i]=sin(phase*2-i*.238)*min(1,i*.085)*23;
+        }
+    }
+    function ribbon(layer){
+        let length=min(trails,45-3*(layer%3));
+        let size=layer<6?41-5.7*layer:layer%3==0?6:layer%3==1?3:1.1;
+        let wave=layer<3?0:layer<6?.28:layer<9?1:-.78;
+        for(let i=0;i<length;i++){
+            let k=length*2-1-i;
+            let shift=curl[i]*wave;
+            let w=size*min(1,(length-1-i)*.14);
+            pathX[i]=tailX[i]+trailA[i]*(shift+w);pathY[i]=tailY[i]+trailB[i]*(shift+w);
+            pathX[k]=tailX[i]+trailA[i]*(shift-w);pathY[k]=tailY[i]+trailB[i]*(shift-w);
+        }
+        return length*2;
+    }
+    function ballStep(held){
+        let speed=sqrt(bu*bu+bv*bv);
+        energy+=(min(1,speed/1400)-energy)*.08;
+        spin+=(.43+bu*.0025-bv*.0016-spin)*.047;
+        turn+=spin*h;phase+=h*(1.05+energy*3);
+        flare=max(0,flare-h*2.65);
+        if(!held){
+            bu*=.99960008;bv*=.99960008;
+            bx+=bu*h;by+=bv*h;
+            let d=sqrt(bx*bx+by*by);
+            if(d>205){
+                let a=bx/d,b=by/d,vn=bu*a+bv*b;
+                bx=205*a;by=205*b;
+                let bounce=vn<75?1:1.965;
+                bu-=a*bounce*vn;bv-=b*bounce*vn;
+                if(vn>104){
+                    impact=max(impact,min(255,45+.19*vn));
+                    hitAngle=atan2(b,a);rim=1;
+                    nx=a;ny=b;flare=1;
+                    spin+=(a*bv-b*bu)*.002;
+                }
+            }
+        }
+        for(let i=min(trails,44);i>0;i--){tailX[i]=tailX[i-1];tailY[i]=tailY[i-1];}
+        tailX[0]=bx;tailY[0]=by;trails=min(45,trails+1);
+    }
+    function advance(dt,liquid,held){
+        impact=0;
+        debt+=min(.058,max(0,dt));
+        while(debt>=h){
+            clock+=h;debt-=h;rim=max(0,rim-4*h);
+            if(liquid)waterStep();else ballStep(held);
+        }
+    }
+
+    let G=153;
+    let nearField=new Float32Array(G*G),depth=new Float32Array(G*G);
+    let env=new Int32Array(256*256);
+    let pixels=new Int32Array(600*600);
+    function rgb(red,green,blue){
+        return 0xff000000|(Math.trunc(min(255,max(0,red)))<<16)|(Math.trunc(min(255,max(0,green)))<<8)|Math.trunc(min(255,max(0,blue)));
+    }
+    function sq(a){return a*a;}
+    function line(a){return 1/(1+a*a);}
+    function bell(a){return sq(max(0,1-a*a));}
+    function studio(){
+        // Environment reflected by the local surface normal. The narrow strips
+        // should break apart with a splash and join across a merging neck.
+        for(let j=0;j<256;j++){
+            for(let i=0;i<256;i++){
+                let a=(i-128)/128,b=(j-128)/128;
+                let r=sqrt(a*a+b*b);
+                let band=b-.24*a+.16*sin(4*a+1.7);
+                let key=bell((band+.52)*6)*bell((a+.11)*1.55);
+                let silver=line(7*(band+.42))*255+key*188;
+                let horizon=line(28*(band+.24))*(1.05-a)*60;
+                let rose=line(12*(band-.47))*max(0,min(1,.65+a));
+                let violet=line(6*(band-.63));
+                let pool=bell((band+.79)*3);
+                let blue=bell((a+.7-.24*b)*3);
+                let spec=bell(6*(a+.71-.29*b))*bell((b-.1)*1.95)*210;
+                let glint=bell((a-.72+b*.35)*9)*bell((b-.08)*1.9)*290;
+                let edge=220*line(42*(r-.91));
+                let w=.78*horizon+.71*silver+.83*spec+glint+.54*edge;
+                env[j*256+i]=rgb(7+w+70*pool+243*rose+114*violet+27*blue,
+                    11+w+140*pool+150*rose+42*violet+155*blue+silver*.08,
+                    27+w*1.04+215*pool+82*rose+165*violet+213*blue+silver*.33);
+            }
+        }
+    }
+    function splat(field,a,b,radius){
+        let l=max(0,Math.trunc(a)-radius),r=min(G-1,Math.trunc(a)+radius+1);
+        let top=max(0,Math.trunc(b)-radius),bottom=min(G-1,Math.trunc(b)+radius+1);
+        let inv=1/(radius*radius);
+        for(let j=top;j<=bottom;j++){
+            let z=1-sq(b-j)*inv;
+            let offset=j*G;
+            for(let i=l;i<=r;i++){
+                let f=z-sq(i-a)*inv;
+                if(f>0)field[offset+i]+=f*f*f;
+            }
+        }
+    }
+    function sample(field,a,dx,dy){
+        return (1-dy)*(field[a]+dx*(field[a+1]-field[a]))+
+            dy*(field[a+G]+dx*(field[a+G+1]-field[a+G]));
+    }
+    function metal(size,glass){
+        for(let i=0;i<G*G;i++){nearField[i]=0;depth[i]=0;}
+        for(let i=0;i<N;i++){
+            let a=x[i]*.25+76,b=y[i]*.25+76;
+            splat(nearField,a,b,10);
+            splat(depth,a,b,22);
+        }
+        let step=150/size;
+        let dxLight=.085*sin(clock*1.29),dyLight=.075*cos(clock*1.65);
+        for(let j=0;j<size;j++){
+            let gy=(j+.5)*step+1;
+            let iy=Math.trunc(gy);
+            let fy=gy-iy;
+            for(let i=0;i<size;i++){
+                let idx=j*size+i;
+                let gx=(i+.5)*step+1;
+                let ix=Math.trunc(gx);
+                let fx=gx-ix;
+                let k=iy*G+ix;
+                let density=sample(nearField,k,fx,fy);
+                if(density<.396){pixels[idx]=0;continue;}
+                let d2=sq(gx-76)+sq(gy-76);
+                if(d2>4796){pixels[idx]=0;continue;}
+                let coverage=min(min(1,(density-.396)*3.9),(4796-d2)*.013);
+                let fine=1.38/(.47+density);
+                let a=(sample(nearField,k-1,fx,fy)-sample(nearField,k+1,fx,fy))*fine
+                    +(sample(depth,k-1,fx,fy)-sample(depth,k+1,fx,fy))*.257;
+                let b=(sample(nearField,k-G,fx,fy)-sample(nearField,k+G,fx,fy))*fine
+                    +(sample(depth,k-G,fx,fy)-sample(depth,k+G,fx,fy))*.257;
+                let rimLight=line((density-.64)*5);
+                let inv=0;
+                if(glass){
+                    a+=dxLight+.0027*(gx-76);
+                    b+=dyLight+.0027*(gy-76);
+                    inv=127/sqrt(.37+a*a+b*b);
+                    let c=env[Math.trunc((128+b*inv))*256+Math.trunc((128+a*inv))];
+                    let edge=rimLight*105;
+                    pixels[idx]=rgb(((c>>16&255)+edge)*coverage,((c>>8&255)+edge)*coverage,((c&255)+edge)*coverage);
+                }else{
+                    let m=1/sqrt(.39+a*a+b*b)*(a*.51+b*.86);
+                    let gloss=165*line(8*(m+.62))+168*rimLight;
+                    let base=184*line(1.85*(m+.07));
+                    pixels[idx]=rgb((base+gloss+14)*coverage,(base*.76+gloss+87)*coverage,(base*.37+gloss+178)*coverage);
+                }
+            }
+        }
+    }
+    // A circular silhouette with an independently moving interior and a stationary
+    // softbox. The contact normal launches a narrow wave across the ball.
+    function orb(size,glass){
+        let inv=2/size;
+        let ca=cos(turn),sa=sin(turn);
+        let sw=sin(phase),cw=cos(phase);
+        let lean=.23*sin(phase*.69);
+        let offset=cos(phase*.81)*.24;
+        let sweep=1-(1-flare)*2.15;
+        for(let j=0;j<size;j++){
+            let b=(j+.5)*inv-1;
+            for(let i=0;i<size;i++){
+                let a=(i+.5)*inv-1;
+                let idx=j*size+i;
+                let rr=a*a+b*b;
+                if(rr>=1){pixels[idx]=0;continue;}
+                let z=sqrt(1-rr);
+                let s=a*ca+b*sa,t=b*ca-a*sa;
+                let curve=t-(s*s-.27)*(.9+sw*.51)-s*cw*.42-lean;
+                let curve2=curve-.34*(s+sw)*z-offset*z;
+                let ray=line(15*curve)*.55+line(4*curve)*.72;
+                let fold=line(19*curve2)*.47+line(5*curve2)*.6;
+                let ice=lightBand(a,b,z,offset,lean);
+                let glint=line((b+.83-.09*a-.79*a*a)*33)*bell((a+.35)*2.33);
+                let key=glint*144+bell((b+.80-.1*a-.7*a*a)*7)*bell((a+.4)*2.8)*148;
+                let edge=151*line(18*(z-.19))+64*line(9*(z-.39));
+                let fire=flare*line((a*nx+b*ny-sweep)*11);
+                let sky=bell((a-.77+b*.33)*6.8)*bell((b+.41)*3.2);
+                let fiber=line((curve+.16*z)*62)*.55+line((curve2-.071*z)*89)*.7;
+                let hot=fire*187+key+edge+sky*177+fiber*96;
+                let w=ray*fold*(94+energy*78);
+                let red=0,green=0,blue=0;
+                if(glass){
+                    let peach=line(5*(b-.72+.31*a))*max(0,min(1,.7+a));
+                    red=17+ray*91+fold*28+peach*228+hot+w+ice*19;
+                    green=8+ray*40+fold*52+peach*79+hot+w+ice*141;
+                    blue=49+ray*137+fold*95+peach*25+hot+w+ice*180;
+                }else{
+                    let core=152*line(rr*3.4);
+                    red=24+ray*85+fold*39+hot+core+w;
+                    green=112+ray*67+fold*37+hot+core+w;
+                    blue=237+hot+core;
+                }
+                let alpha=Math.trunc(min(255,(1-rr)*size*62));
+                pixels[idx]=(alpha<<24)|(rgb(red,green,blue)&0xffffff);
+            }
+        }
+    }
+    function lightBand(a,b,z,shift,lean){
+        return line((a-.78+b*b*.42+shift*z)*6)+line((b-.68+lean*z)*6)*.43;
+    }
+
+    studio(); resetWater();
+    return {advance,start,steer,lift,wet,metal,orb,grab,pixels,tailX,tailY,pathX,pathY,ribbon,strands,x,y,u,v,resetWater,
+    get trails(){return trails}, set trails(value){trails=value},
+    get energy(){return energy}, set energy(value){energy=value},
+    get phase(){return phase}, set phase(value){phase=value},
+    get turn(){return turn}, set turn(value){turn=value},
+    get flare(){return flare}, set flare(value){flare=value},
+    get nx(){return nx}, set nx(value){nx=value},
+    get ny(){return ny}, set ny(value){ny=value},
+    get hitAngle(){return hitAngle}, set hitAngle(value){hitAngle=value},
+    get rim(){return rim}, set rim(value){rim=value},
+    get bx(){return bx}, set bx(value){bx=value},
+    get by(){return by}, set by(value){by=value},
+    get bu(){return bu}, set bu(value){bu=value},
+    get bv(){return bv}, set bv(value){bv=value},
+    get stirring(){return stirring}, set stirring(value){stirring=value},
+    get clock(){return clock}, set clock(value){clock=value},
+    get impact(){return impact}, set impact(value){impact=value}};
+}
+const $=s=>document.querySelector(s),el=$('canvas'),ctx=el.getContext('2d'),menu=$('dialog')
+const modes=['Bouncing Ball','Ratchet Wheel','Spinner','Liquid Metal']
+const tips=['Drag and flick the ball. Watch the light travel across it on impact.','Trace a circle to turn the wheel one notch at a time.','Sweep around the centre and release to let it coast.','Stir slowly, then swipe through the pool and release to send a splash around the rim.']
+let m=0,t=1,angle=0,pulse=0,w=3,pointer=null,last=performance.now()
+const sprites=['a','c'].map(prefix=>['rim','dial','spin'].map(id=>art(prefix+id)))
+const sim=createToy()
+function buffer(side){
+ const canvas=document.createElement('canvas')
+ canvas.height=canvas.width=side
+ const g=canvas.getContext('2d'),image=g.createImageData(side,side)
+ const rgb=new Uint32Array(image.data.buffer)
+ return {side,canvas,draw(){
+    let raw=sim.pixels
+    for(let i=0;i<rgb.length;i++){
+       const pixel=raw[i]
+       rgb[i]=(pixel&0xff00ff00)|((pixel&255)<<16)|((pixel>>16)&255)
+    }
+    g.putImageData(image,0,0)
+ }}
+}
+const ball=buffer(220),pool=buffer(448)
+function update(){
+ $('h1').textContent=modes[m];$('p').textContent=tips[m]
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===m))
+ document.querySelectorAll('aside button').forEach((b,i)=>b.setAttribute('aria-pressed',i===t))
+}
+function choose(i){
+ pointer=null;sim.stirring=false;m=i;sim.trails=0;sim.rim=0;w=3
+ if(m===0)sim.grab(25,-49,327,-212)
+ if(m===3)sim.resetWater()
+ update();menu.close()
+}
+modes.forEach((name,i)=>{for(let container of [$('nav'),menu]){
+ let b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(i);container.append(b)
+}})
+document.querySelectorAll('aside button').forEach((b,i)=>b.onclick=()=>{t=i;update()})
+for(let name of ['Switch theme','Resume']){let b=document.createElement('button');b.textContent=name;b.onclick=()=>{if(name=='Switch theme')t=1-t;update();menu.close()};menu.append(b)}
+update()
+const rotary=()=>m===1||m===2
+function point(e){const r=el.getBoundingClientRect();return [(e.clientX-r.left)*600/r.width-300,(e.clientY-r.top)*600/r.height-300]}
+el.oncontextmenu=e=>e.preventDefault()
+el.onpointerdown=e=>{
+ if(pointer||e.button!==0)return
+ el.setPointerCapture(e.pointerId)
+ const [u,v]=point(e)
+ let drag=false
+ if(m===3&&sim.wet(u,v)){sim.start(u,v);drag=true}
+ if(m===0&&Math.hypot(sim.bx-u,sim.by-v)<81){sim.bu=sim.bv=0;drag=true}
+ pointer={u,v,drag,vx:0,vy:0,samples:0,time:e.timeStamp,start:performance.now(),id:e.pointerId}
+}
+el.onpointermove=e=>{
+ const p=pointer;if(!p||e.pointerId!==p.id)return
+ const [u,v]=point(e),dt=Math.max(.005,(e.timeStamp-p.time)/1000)
+ if(!p.drag&&Math.hypot(u-p.u,v-p.v)<14)return
+ if(!p.drag){
+   if(m===2)w=0
+   if(m===3)sim.start(p.u,p.v)
+   if(m===0)sim.trails=0
+ }
+ p.drag=true
+ if(rotary()){
+    const d=Math.atan2(p.u*v-p.v*u,p.u*u+p.v*v)
+    if(Math.hypot(u,v)>42&&Math.hypot(p.u,p.v)>42){turn(d);w=Math.max(-17,Math.min(17,.32*w+.68*d/dt))}
+ }else{
+    const k=p.samples++?Math.min(.87,dt/(dt+.016)):1
+    p.vx+=k*(Math.max(-2400,Math.min(2400,(u-p.u)/dt))-p.vx)
+    p.vy+=k*(Math.max(-2400,Math.min(2400,(v-p.v)/dt))-p.vy)
+    if(m===3)sim.steer(u,v)
+    else sim.grab(u,v,p.vx,p.vy)
+ }
+ Object.assign(p,{u,v,time:e.timeStamp})
+}
+el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>{
+ const p=pointer
+ if(p?.id!==e.pointerId)return
+ if(p.drag){
+   const still=e.type!=='pointerup'||e.timeStamp-p.time>86
+   if(m===3)sim.lift(still?0:p.vx,still?0:p.vy)
+   if(m===0&&still)sim.bu=sim.bv=0
+   if(rotary()&&still)w=0
+ }
+ pointer=null
+}
+onblur=()=>{pointer=null;sim.stirring=false}
+function turn(d){
+ const pitch=Math.PI/3
+ if(m===2&&Math.floor(angle/pitch)!==Math.floor((angle+d)/pitch))pulse=1
+ angle+=d
+}
+function trail(g){
+ if(sim.trails<3)return
+ sim.strands()
+ const x=sim.pathX,y=sim.pathY
+ const colors=t?['#6527ee','#ad78ff','#f8c0ff','#94e2ff']:['#148aff','#94eaff','#e0ffff','#7ae6ff']
+ const levels=[14,19,24,29,35,42,31,48,90,20,32,60]
+ for(let j=0;j<12;j++){
+   const count=sim.ribbon(j)
+   g.fillStyle=colors[Math.floor(j/3)]
+   g.globalAlpha=levels[j]/255
+   g.beginPath();g.moveTo(x[0],y[0])
+   for(let i=1;i<count-1;i++)g.quadraticCurveTo(x[i],y[i],(x[i]+x[i+1])*.5,(y[i]+y[i+1])*.5)
+   g.lineTo(x[count-1],y[count-1]);g.closePath();g.fill()
+ }
+ g.globalAlpha=1
+}
+function edge(g){
+ if(sim.rim<=0)return
+ const span=.08+.26*(1-sim.rim)
+ g.lineCap='round'
+ for(let j=4;j>=0;j--){
+    g.globalAlpha=sim.rim*(j?.18:1)
+    g.strokeStyle=j?(t?'#ae81ff':'#86deff'):'white'
+    g.lineWidth=4+8*j;g.beginPath();g.arc(0,0,279,sim.hitAngle-span,sim.hitAngle+span);g.stroke()
+ }
+ g.globalAlpha=1
+}
+function render(dt,held){
+ const g=ctx,images=sprites[t]
+ g.setTransform(1.5,0,0,1.5,450,450);g.fillStyle='black';g.fillRect(-300,-300,600,600)
+ g.drawImage(images[0],-300,-300,600,600);g.save()
+ if(rotary()){
+   pulse=Math.max(0,pulse-17*dt)
+   let step=Math.PI/18
+   if(!pointer?.drag){
+     if(m===1)angle+=(Math.round(angle/step)*step-angle)*Math.min(1,dt*25)
+     else{turn(w*dt);w*=Math.exp(-.145*dt);if(Math.abs(w)<.12)w=0}
+   }
+   g.rotate(angle);g.drawImage(images[m],-300,-300,600,600);g.restore()
+   if(m===2){
+     g.fillStyle=t?'#d5afff':'#83dfff';g.globalAlpha=.43*pulse;g.beginPath();g.arc(0,-259,19,0,7);g.fill();g.globalAlpha=1
+     g.fillStyle='white';g.beginPath();g.arc(0,-259,5+4*pulse,0,7);g.fill()
+   }
+   if(m===1){g.fillStyle='white';g.beginPath();g.arc(0,-255,8,0,7);g.fill()}
+ }else{
+   if(m===0&&pointer?.drag&&performance.now()-pointer.time>86)sim.bu=sim.bv=0
+   sim.advance(dt,m===3,!!pointer?.drag)
+   if(m===3){
+     sim.metal(pool.side,t===1);pool.draw();g.drawImage(pool.canvas,-300,-300,600,600)
+   }else{
+     trail(g);sim.orb(ball.side,t===1);ball.draw()
+     g.drawImage(ball.canvas,sim.bx-74,sim.by-74,148,148)
+   }
+   edge(g);g.restore()
+ }
+ if(held>1500){g.beginPath();g.arc(0,0,268,-Math.PI/2,-Math.PI/2+Math.PI*(held-1500)/250);g.strokeStyle='white';g.lineWidth=6;g.stroke()}
+}
+function frame(now){
+ requestAnimationFrame(frame)
+ let dt=Math.min(.048,Math.max(0,(now-last)/1000));last=now
+ if(menu.open)return
+ let held=pointer&&!pointer.drag?now-pointer.start:0
+ if(held>=2000){pointer=null;menu.showModal();return}
+ render(dt,held)
+}
+requestAnimationFrame(frame)
+
+</script></html>

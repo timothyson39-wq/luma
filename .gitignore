@@ -1,0 +1,8 @@
+build/
+checks/
+*.jks
+*.keystore
+*.apk
+*.idsig
+node_modules/
+local.properties
